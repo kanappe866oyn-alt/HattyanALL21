@@ -1,0 +1,474 @@
+body {
+
+    background-color: #222;
+
+    color: white;
+
+    font-family: 'Inter', sans-serif;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin: 0;
+
+    padding: 0;
+
+    width: 100vw;
+
+    height: 100vh;
+
+    overflow: hidden; /* スクロール禁止 */
+
+    touch-action: none; /* スマホでの誤操作防止 */
+
+}
+
+
+
+/* ゲーム画面 (キャンバス) */
+
+#gameCanvas {
+    background-color: #f7f3e8;
+    border: 2px solid #555;
+    border-radius: 8px;
+
+    /* 横幅を画面いっぱい(98%)にしようとする */
+    width: 98vw; 
+    max-width: 600px; /* PCでは大きすぎないように */
+    
+    /* 縦幅は画面の75%を超えないようにする */
+    max-height: 75vh; 
+    
+    /* ▼▼▼ ここを追加・修正！ ▼▼▼ */
+    /* 高さは自動調整しつつ、絶対に「3:2」の比率を崩さない設定 */
+    height: auto; 
+    aspect-ratio: 3 / 2; 
+    /* ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ */
+    
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    image-rendering: pixelated; 
+}
+
+
+
+/* ヘッダー情報はゲーム中は邪魔なので透過させる */
+
+#game-header {
+
+    display: none;
+
+}
+
+/* メッセージエリアも消す */
+#message-area {
+    display: none;
+}
+
+#game-title {
+
+    font-size: 1.2rem;
+
+    margin: 0;
+
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+
+}
+
+
+
+.message-text {
+
+    background-color: rgba(255, 255, 255, 0.8);
+
+    color: #333;
+
+    padding: 4px 10px;
+
+    border-radius: 5px;
+
+    font-size: 0.8rem;
+
+    font-weight: bold;
+
+    display: inline-block;
+
+}
+
+
+
+/* === コントローラー (スマホ用レイアウト) === */
+
+#ui-container {
+
+    position: fixed;
+
+    bottom: 20px;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 0;
+
+    pointer-events: none;
+
+}
+
+
+
+/* ボタン共通設定 */
+
+.control-btn {
+
+    pointer-events: auto;
+
+    position: absolute;
+
+    border: none;
+
+    border-radius: 50%;
+
+    color: white;
+
+    font-size: 24px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+
+    opacity: 0.7;
+
+    touch-action: manipulation;
+
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+
+
+.control-btn:active {
+
+    transform: scale(0.9);
+
+    background-color: #4a804a;
+
+    opacity: 1.0;
+
+}
+
+
+
+/* 左側 (移動ボタン) */
+
+.controls-left {
+
+    position: absolute;
+
+    bottom: 20px;
+
+    left: 20px;
+
+}
+
+
+
+#left-btn {
+
+    bottom: 0;
+
+    left: 0;
+
+    width: 70px;
+
+    height: 70px;
+
+    background-color: #5d9e5d;
+
+}
+
+
+
+#right-btn {
+
+    bottom: 0;
+
+    left: 85px;
+
+    width: 70px;
+
+    height: 70px;
+
+    background-color: #5d9e5d;
+
+}
+
+
+
+/* 右側 (ジャンプボタン) */
+
+.controls-right {
+
+    position: absolute;
+
+    bottom: 20px;
+
+    right: 20px;
+
+    width: 150px; 
+    height: 150px;
+}
+
+
+
+.jump-btn {
+    position: absolute;
+    bottom: 0;
+
+    right: 0;
+
+    width: 80px;
+
+    height: 80px;
+
+    background-color: #e76f51;
+
+    font-weight: bold;
+
+    font-size: 16px;
+    z-index: 2; /* 手前に表示 */
+
+}
+
+
+
+.jump-btn:active {
+
+    background-color: #c95c46;
+    transform: scale(0.95);
+}
+
+
+
+/* --- シェア・リトライボタンエリア (画面下部へ移動) --- */
+
+#share-container {
+
+    position: fixed; /* 画面の下に固定 */
+
+    bottom: 30px;    /* 下からの距離 */
+
+    left: 50%;       /* 左右中央 */
+
+    transform: translateX(-50%); /* 左右中央揃えの補正 */
+
+    z-index: 100;
+
+   
+
+    display: flex;   /* ボタンを横並びにする */
+
+    gap: 20px;       /* ボタンとボタンの間の隙間 */
+
+    align-items: center; /* 上下位置を揃える */
+
+   
+
+    width: 90%;      /* 横幅いっぱいになりすぎないように */
+
+    justify-content: center; /* 中央寄せ */
+
+}
+
+
+
+/* ボタン共通スタイル（少しスリムに調整） */
+
+.share-btn {
+
+    background-color: #1da1f2;
+
+    color: white;
+
+    border: none;
+
+    padding: 10px 25px; /* 少し小さく */
+
+    font-size: 1rem;    /* 文字も少し小さく */
+
+    border-radius: 30px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+
+    white-space: nowrap; /* 文字が折り返されないように */
+
+}
+
+
+
+.share-btn:active {
+
+    transform: scale(0.95);
+
+    background-color: #0c85d2;
+
+}
+
+
+
+/* リトライボタン専用（目立たせる） */
+
+.retry-btn-style {
+
+    background-color: #e67e22; /* オレンジ */
+
+    font-size: 1.1rem; /* シェアボタンより少し大きく */
+
+    padding: 12px 35px;
+
+}
+
+
+
+.retry-btn-style:active {
+
+    background-color: #d35400;
+
+    transform: scale(0.95);
+
+}
+
+
+
+/* === 縦画面の時の警告メッセージ === */
+
+#rotate-message {
+
+    display: none;
+
+}
+
+/* SHOTボタン（サブ）: JUMPの左上に配置 */
+.action-btn {
+    position: absolute;
+    bottom: 40px;  /* JUMPより少し上 */
+    right: 90px;   /* JUMPより少し左 */
+    width: 60px;
+    height: 60px;
+    background-color: #3498db; /* 青系 */
+    font-size: 24px;
+    z-index: 1;
+    border-radius: 50%;
+}
+
+.action-btn:active {
+    background-color: #2980b9;
+    transform: scale(0.95);
+}
+
+/* --- 全画面ヘルプモーダル（これを貼らないと全画面になりません！） --- */
+#help-modal {
+    display: none;       /* 最初は隠す */
+    position: fixed;     /* 画面に「固定」して浮かせる */
+    top: 0;
+    left: 0;
+    width: 100vw;        /* 横幅いっぱい */
+    height: 100vh;       /* 縦幅いっぱい */
+    background-color: rgba(0, 0, 0, 0.9); /* 背景を真っ黒（少し透ける）に */
+    z-index: 2000;       /* ゲーム画面(100)より手前に表示 */
+    
+    /* 中身をど真ん中に配置する設定 */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+/* 説明文のエリア */
+.help-content {
+    text-align: center;
+    width: 90%;
+    max-width: 600px;
+    background-color: #222; /* スマホで見やすいように枠に色をつける */
+    padding: 20px;
+    border: 2px solid white;
+    border-radius: 10px;
+}
+
+.help-content h2 {
+    font-size: 2rem;
+    margin: 0 0 10px 0;
+    color: #f1c40f;
+}
+
+.help-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    text-align: left;
+    margin: 20px 0;
+}
+
+/* 文字の色分け */
+.label {
+    font-weight: bold;
+    color: #3498db;
+    margin-right: 10px;
+    display: inline-block;
+    width: 80px; /* ラベルの幅を揃える */
+}
+.gold { color: #f1c40f; font-weight: bold; }
+.red { color: #e74c3c; font-weight: bold; }
+
+/* 閉じるボタン */
+#close-help-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 10px 40px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+#close-help-btn:active {
+    transform: scale(0.95);
+    background-color: #c0392b;
+}
+
+#rotate-warning {
+    display: none; /* 普段（PCや横向き）は隠す */
+    
+    /* 以下、見た目の設定 */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9); /* 背景を真っ黒にしてゲームを隠す */
+    z-index: 9999; /* 最前面に表示 */
+    
+    color: #ffcc00; /* 黄色い文字 */
+    font-size: 1.5rem;
+    font-weight: bold;
+    
+    /* ど真ん中に文字を置く */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* 画面が「縦長（portrait）」の時だけ表示する！ */
+@media (orientation: portrait) {
+    #rotate-warning {
+        display: flex; /* 表示する */
+    }
+}
